@@ -1,0 +1,1946 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Unit Converter Pro</title>
+    <style>
+        /* ============================================
+           UNIT CONVERTER PRO - INLINE STYLES
+           ============================================ */
+
+        :root {
+          /* Light Mode Colors - BEAUTIFUL */
+          --color-primary: #2563EB;
+          --color-primary-hover: #1D4ED8;
+          --color-primary-active: #1E40AF;
+          --color-success: #059669;
+          --color-warning: #D97706;
+          --color-error: #DC2626;
+          --color-bg-light: #FFFFFF;           /* Pure white */
+          --color-bg-lighter: #F9FAFB;         /* Very light gray */
+          --color-text-light: #111827;         /* Almost black */
+          --color-text-muted: #6B7280;         /* Medium gray */
+          --color-border-light: #E5E7EB;       /* Light gray border */
+          --color-bg-dark: #0F172A;
+          --color-bg-darker: #1E293B;
+          --color-text-dark: #F8FAFC;
+          --color-text-dark-muted: #94A3B8;
+          --color-border-dark: #334155;
+
+          /* Spacing */
+          --space-xs: 4px;
+          --space-sm: 8px;
+          --space-md: 12px;
+          --space-lg: 16px;
+          --space-xl: 24px;
+          --space-2xl: 32px;
+
+          /* Sizing */
+          --sidebar-width: 280px;
+          --right-sidebar-width: 0px;
+          --header-height: 64px;
+
+          /* Transitions */
+          --transition: all 0.3s ease-in-out;
+        }
+
+        /* Light Mode - Default */
+        :root {
+          --color-bg-primary: var(--color-bg-light);
+          --color-bg-secondary: var(--color-bg-lighter);
+          --color-text-primary: var(--color-text-light);
+          --color-text-secondary: var(--color-text-muted);
+          --color-border: var(--color-border-light);
+          --color-input-bg: #FFFFFF;
+          --color-input-border: #E5E7EB;
+        }
+
+        /* Dark Mode */
+        [data-theme="dark"] {
+          --color-bg-primary: var(--color-bg-dark);
+          --color-bg-secondary: var(--color-bg-darker);
+          --color-text-primary: var(--color-text-dark);
+          --color-text-secondary: var(--color-text-dark-muted);
+          --color-border: var(--color-border-dark);
+          --color-input-bg: var(--color-bg-darker);
+          --color-input-border: var(--color-border-dark);
+        }
+
+        * {
+          margin: 0;
+          padding: 0;
+          box-sizing: border-box;
+        }
+
+        html {
+          font-size: 14px;
+          font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+          scroll-behavior: smooth;
+        }
+
+        body {
+          background-color: var(--color-bg-primary);
+          color: var(--color-text-primary);
+          transition: var(--transition);
+          line-height: 1.6;
+        }
+
+        .app-container {
+          display: flex;
+          flex-direction: column;
+          height: 100vh;
+          background-color: var(--color-bg-primary);
+        }
+
+        .header {
+          height: var(--header-height);
+          background-color: var(--color-bg-primary);
+          border-bottom: 1px solid var(--color-border);
+          display: flex;
+          align-items: center;
+          padding: 0 var(--space-lg);
+          gap: var(--space-lg);
+          box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+
+        .header-content {
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          width: 100%;
+        }
+
+        .app-title {
+          font-size: 24px;
+          font-weight: 700;
+          color: var(--color-primary);
+          display: flex;
+          align-items: center;
+          gap: var(--space-sm);
+        }
+
+        .header-controls {
+          display: flex;
+          gap: var(--space-md);
+        }
+
+        .main-layout {
+          display: grid;
+          grid-template-columns: var(--sidebar-width) 1fr var(--right-sidebar-width);
+          flex: 1;
+          overflow: hidden;
+          gap: 0;
+        }
+
+        .sidebar {
+          background-color: var(--color-bg-secondary);
+          border-right: 1px solid var(--color-border);
+          overflow-y: auto;
+          padding: var(--space-lg);
+          display: flex;
+          flex-direction: column;
+        }
+
+        .sidebar-left {
+          border-right: 1px solid var(--color-border);
+        }
+
+        .sidebar-right {
+          border-left: 1px solid var(--color-border);
+          position: fixed;
+          right: 0;
+          top: 64px;
+          height: calc(100vh - 64px);
+          width: 320px;
+          z-index: 100;
+          opacity: 0;
+          visibility: hidden;
+          transition: all 0.3s ease-in-out;
+        }
+
+        .sidebar-right.active {
+          opacity: 1;
+          visibility: visible;
+          transform: translateX(0);
+        }
+
+        .sidebar-right.hidden {
+          opacity: 0;
+          visibility: hidden;
+          transform: translateX(100%);
+        }
+
+        .sidebar-header {
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          margin-bottom: var(--space-lg);
+          padding-bottom: var(--space-md);
+          border-bottom: 1px solid var(--color-border);
+        }
+
+        .sidebar-header h2 {
+          font-size: 16px;
+          font-weight: 600;
+          color: var(--color-text-primary);
+        }
+
+        .converter-list {
+          display: flex;
+          flex-direction: column;
+          gap: var(--space-sm);
+          flex: 1;
+          overflow-y: auto;
+        }
+
+        .converter-item {
+          padding: var(--space-md) var(--space-lg);
+          border-radius: 8px;
+          cursor: pointer;
+          transition: var(--transition);
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          gap: var(--space-md);
+          border: 1px solid var(--color-border);
+          background-color: var(--color-input-bg);
+          color: var(--color-text-primary);
+        }
+
+        .converter-item:hover {
+          background-color: var(--color-primary);
+          color: white;
+          border-color: var(--color-primary);
+        }
+
+        .converter-item.active {
+          background-color: var(--color-primary);
+          color: white;
+          border-color: var(--color-primary);
+        }
+
+        .converter-icon {
+          font-size: 18px;
+          min-width: 24px;
+        }
+
+        .converter-name {
+          flex: 1;
+          font-weight: 500;
+          font-size: 13px;
+        }
+
+        .main-content {
+          overflow-y: auto;
+          padding: var(--space-2xl);
+          background-color: var(--color-bg-primary);
+          display: flex;
+          justify-content: center;
+          align-items: flex-start;
+        }
+
+        .converter-content {
+          width: 100%;
+          max-width: 600px;
+        }
+
+        .welcome-screen {
+          text-align: center;
+          padding: var(--space-2xl);
+        }
+
+        .welcome-screen h2 {
+          font-size: 28px;
+          margin-bottom: var(--space-lg);
+          color: var(--color-text-primary);
+        }
+
+        .welcome-screen p {
+          font-size: 16px;
+          color: var(--color-text-secondary);
+          margin-bottom: var(--space-2xl);
+        }
+
+        .feature-grid {
+          display: grid;
+          grid-template-columns: repeat(2, 1fr);
+          gap: var(--space-lg);
+          margin-top: var(--space-xl);
+        }
+
+        .feature-card {
+          background-color: var(--color-input-bg);
+          padding: var(--space-lg);
+          border-radius: 8px;
+          border: 1px solid var(--color-border);
+          transition: var(--transition);
+        }
+
+        .feature-card:hover {
+          border-color: var(--color-primary);
+          box-shadow: 0 4px 12px rgba(37, 99, 235, 0.1);
+        }
+
+        .feature-icon {
+          font-size: 32px;
+          display: block;
+          margin-bottom: var(--space-md);
+        }
+
+        .feature-card h3 {
+          font-size: 14px;
+          font-weight: 600;
+          margin-bottom: var(--space-sm);
+          color: var(--color-text-primary);
+        }
+
+        .feature-card p {
+          font-size: 12px;
+          color: var(--color-text-secondary);
+        }
+
+        .converter-interface {
+          background-color: var(--color-input-bg);
+          border-radius: 12px;
+          padding: var(--space-xl);
+          border: 1px solid var(--color-border);
+          box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+        }
+
+        .converter-title {
+          display: flex;
+          align-items: center;
+          gap: var(--space-md);
+          margin-bottom: var(--space-xl);
+          font-size: 20px;
+          font-weight: 600;
+          color: var(--color-text-primary);
+        }
+
+        .converter-grid {
+          display: grid;
+          grid-template-columns: 1fr 1fr;
+          gap: var(--space-lg);
+          margin-bottom: var(--space-xl);
+        }
+
+        .form-group {
+          display: flex;
+          flex-direction: column;
+          gap: var(--space-sm);
+        }
+
+        .form-label {
+          font-weight: 500;
+          font-size: 13px;
+          color: var(--color-text-primary);
+        }
+
+        .form-input,
+        .form-select {
+          padding: var(--space-md) var(--space-lg);
+          border: 1px solid var(--color-input-border);
+          border-radius: 6px;
+          background-color: var(--color-input-bg);
+          color: var(--color-text-primary);
+          font-size: 14px;
+          transition: var(--transition);
+        }
+
+        .form-input::placeholder {
+          color: var(--color-text-secondary);
+        }
+
+        .form-input:focus,
+        .form-select:focus {
+          outline: none;
+          border-color: var(--color-primary);
+          box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+
+        .swap-button {
+          display: flex;
+          justify-content: center;
+          align-items: center;
+          grid-column: 1 / -1;
+          margin: var(--space-md) 0;
+        }
+
+        .result-grid {
+          background-color: var(--color-bg-secondary);
+          border-radius: 8px;
+          padding: var(--space-lg);
+          border: 2px solid var(--color-primary);
+          margin-top: var(--space-lg);
+        }
+
+        .result-label {
+          font-size: 12px;
+          color: var(--color-text-secondary);
+          text-transform: uppercase;
+          letter-spacing: 0.5px;
+          font-weight: 600;
+          margin-bottom: var(--space-sm);
+        }
+
+        .result-value {
+          font-size: 28px;
+          font-weight: 700;
+          color: var(--color-primary);
+          word-break: break-all;
+        }
+
+        .action-buttons {
+          display: flex;
+          gap: var(--space-md);
+          margin-top: var(--space-lg);
+        }
+
+        .btn {
+          padding: var(--space-md) var(--space-lg);
+          border: none;
+          border-radius: 6px;
+          font-size: 14px;
+          font-weight: 500;
+          cursor: pointer;
+          transition: var(--transition);
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          gap: var(--space-sm);
+        }
+
+        .btn:hover {
+          transform: translateY(-2px);
+          box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        .btn-primary {
+          background-color: var(--color-primary);
+          color: white;
+        }
+
+        .btn-primary:hover {
+          background-color: var(--color-primary-hover);
+        }
+
+        .btn-secondary {
+          background-color: var(--color-bg-secondary);
+          color: var(--color-text-primary);
+          border: 1px solid var(--color-border);
+        }
+
+        .btn-secondary:hover {
+          background-color: var(--color-border);
+        }
+
+        .btn-icon {
+          padding: var(--space-sm);
+          width: 40px;
+          height: 40px;
+          border-radius: 6px;
+          background-color: transparent;
+          color: var(--color-text-primary);
+          font-size: 20px;
+        }
+
+        .btn-icon:hover {
+          background-color: var(--color-bg-secondary);
+        }
+
+        .btn-full {
+          width: 100%;
+        }
+
+        .sidebar-tabs {
+          display: flex;
+          gap: var(--space-sm);
+          margin-bottom: var(--space-lg);
+          border-bottom: 1px solid var(--color-border);
+        }
+
+        .tab-btn {
+          flex: 1;
+          padding: var(--space-md);
+          border: none;
+          background: none;
+          color: var(--color-text-secondary);
+          font-weight: 500;
+          font-size: 13px;
+          cursor: pointer;
+          border-bottom: 2px solid transparent;
+          transition: var(--transition);
+        }
+
+        .tab-btn.active {
+          color: var(--color-primary);
+          border-bottom-color: var(--color-primary);
+        }
+
+        .tab-content {
+          display: none;
+          flex: 1;
+          overflow-y: auto;
+        }
+
+        .tab-content.active {
+          display: flex;
+          flex-direction: column;
+        }
+
+        .tab-header {
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          margin-bottom: var(--space-lg);
+        }
+
+        .tab-header h3 {
+          font-size: 14px;
+          font-weight: 600;
+          color: var(--color-text-primary);
+        }
+
+        .history-list {
+          display: flex;
+          flex-direction: column;
+          gap: var(--space-sm);
+        }
+
+        .history-item {
+          padding: var(--space-md);
+          background-color: var(--color-bg-primary);
+          border: 1px solid var(--color-border);
+          border-radius: 6px;
+          cursor: pointer;
+          transition: var(--transition);
+          font-size: 13px;
+        }
+
+        .history-item:hover {
+          background-color: var(--color-bg-secondary);
+          border-color: var(--color-primary);
+        }
+
+        .history-value {
+          font-weight: 600;
+          color: var(--color-primary);
+          margin-bottom: var(--space-xs);
+        }
+
+        .history-time {
+          font-size: 11px;
+          color: var(--color-text-secondary);
+        }
+
+        .empty-message {
+          text-align: center;
+          color: var(--color-text-secondary);
+          padding: var(--space-lg);
+          font-size: 13px;
+        }
+
+        .notes-area {
+          width: 100%;
+          padding: var(--space-lg);
+          border: 1px solid var(--color-input-border);
+          border-radius: 6px;
+          background-color: var(--color-bg-primary);
+          color: var(--color-text-primary);
+          font-family: inherit;
+          font-size: 13px;
+          resize: vertical;
+          transition: var(--transition);
+          min-height: 400px;
+        }
+
+        .notes-area:focus {
+          outline: none;
+          border-color: var(--color-primary);
+          box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+
+        .modal {
+          display: none;
+          position: fixed;
+          top: 0;
+          left: 0;
+          width: 100%;
+          height: 100%;
+          background-color: rgba(0, 0, 0, 0.5);
+          z-index: 1000;
+          justify-content: center;
+          align-items: center;
+        }
+
+        .modal.active {
+          display: flex;
+        }
+
+        .modal-content {
+          background-color: var(--color-bg-primary);
+          border-radius: 12px;
+          box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+          width: 90%;
+          max-width: 500px;
+          max-height: 90vh;
+          overflow-y: auto;
+        }
+
+        .modal-header {
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          padding: var(--space-xl);
+          border-bottom: 1px solid var(--color-border);
+        }
+
+        .modal-header h2 {
+          font-size: 18px;
+          font-weight: 600;
+          color: var(--color-text-primary);
+        }
+
+        .overlay {
+          position: fixed;
+          top: 0;
+          left: 0;
+          right: 0;
+          bottom: 0;
+          background: rgba(0, 0, 0, 0.3);
+          opacity: 0;
+          visibility: hidden;
+          transition: all 0.3s ease;
+          z-index: 99;
+        }
+
+        .overlay.active {
+          opacity: 1;
+          visibility: visible;
+        }
+    </style>
+</head>
+<body data-theme="light">
+    <div class="app-container">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-content">
+                <div class="logo-section">
+                    <h1 class="app-title">⚡ Unit Converter Pro</h1>
+                </div>
+                <div class="header-controls">
+                    <button class="btn btn-icon" id="historyBtn" title="History">📜</button>
+                    <button class="btn btn-icon" id="notesBtn" title="Notes">📝</button>
+                    <button class="btn btn-icon" id="themeToggle" title="Toggle Dark Mode">
+                        <span class="theme-icon">🌙</span>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <div class="main-layout">
+            <!-- Left Sidebar - Converters -->
+            <aside class="sidebar sidebar-left">
+                <div class="sidebar-header">
+                    <h2>Converters</h2>
+                </div>
+                <div class="converter-list" id="converterList"></div>
+            </aside>
+
+            <!-- Main Content Area -->
+            <main class="main-content">
+                <div id="converterContent" class="converter-content">
+                    <div class="welcome-screen">
+                        <h2>Welcome to Unit Converter Pro</h2>
+                        <p>Select a converter from the left sidebar to get started</p>
+                        <div class="feature-grid">
+                            <div class="feature-card">
+                                <span class="feature-icon">📏</span>
+                                <h3>20+ Converters</h3>
+                                <p>Length, Weight, Temperature, and more</p>
+                            </div>
+                            <div class="feature-card">
+                                <span class="feature-icon">🎨</span>
+                                <h3>Dark Mode</h3>
+                                <p>Eye-friendly theme toggle</p>
+                            </div>
+                            <div class="feature-card">
+                                <span class="feature-icon">🔄</span>
+                                <h3>Swap Units</h3>
+                                <p>One-click unit exchange</p>
+                            </div>
+                            <div class="feature-card">
+                                <span class="feature-icon">📊</span>
+                                <h3>Advanced Tools</h3>
+                                <p>Calculators and more converters</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </main>
+
+            <!-- Right Sidebar - History & Notes -->
+            <div class="overlay" id="overlay"></div>
+            <aside class="sidebar sidebar-right hidden" id="sidebar-right">
+                <div class="sidebar-tabs">
+                    <button class="tab-btn active" data-tab="history">📜 History</button>
+                    <button class="tab-btn" data-tab="notes">📝 Notes</button>
+                </div>
+
+                <!-- History Tab -->
+                <div id="historyTab" class="tab-content active">
+                    <div class="tab-header">
+                        <h3>Conversion History</h3>
+                        <button class="btn btn-secondary" id="clearHistoryBtn" style="font-size: 12px; padding: 4px 8px;">Clear</button>
+                    </div>
+                    <div id="historyList" class="history-list">
+                        <p class="empty-message">No conversions yet</p>
+                    </div>
+                </div>
+
+                <!-- Notes Tab -->
+                <div id="notesTab" class="tab-content">
+                    <div class="tab-header">
+                        <h3>Notes</h3>
+                    </div>
+                    <textarea id="notesArea" class="notes-area" placeholder="Write your important conversion notes here..."></textarea>
+                </div>
+            </aside>
+        </div>
+    </div>
+
+    <script>
+        // ============================================
+        // UNIT CONVERTER PRO - COMPLETE SCRIPT
+        // ============================================
+
+        // Application State
+        const appState = {
+          currentConverter: null,
+          theme: localStorage.getItem('theme') || 'light',
+          history: [],
+          notes: 'Write your important conversion notes here...\n\n• Length conversions: 1 inch = 2.54 cm\n• Temperature: °F = (°C × 9/5) + 32\n• Common conversions are your reference!',
+          favorites: [],
+          recentConverters: [],
+          customConverters: [],
+          sidebarOpen: false
+        };
+
+        // Converter Data
+        const converterData = {
+          length: {
+            name: 'Length',
+            icon: '📏',
+            color: '#3B82F6',
+            units: [
+              { name: 'Millimeter', short: 'mm', factor: 1 },
+              { name: 'Centimeter', short: 'cm', factor: 10 },
+              { name: 'Meter', short: 'm', factor: 1000 },
+              { name: 'Kilometer', short: 'km', factor: 1000000 },
+              { name: 'Inch', short: 'in', factor: 25.4 },
+              { name: 'Foot', short: 'ft', factor: 304.8 },
+              { name: 'Yard', short: 'yd', factor: 914.4 },
+              { name: 'Mile', short: 'mi', factor: 1609344 }
+            ]
+          },
+          mass: {
+            name: 'Mass/Weight',
+            icon: '⚖️',
+            color: '#10B981',
+            units: [
+              { name: 'Milligram', short: 'mg', factor: 1 },
+              { name: 'Gram', short: 'g', factor: 1000 },
+              { name: 'Kilogram', short: 'kg', factor: 1000000 },
+              { name: 'Ounce', short: 'oz', factor: 28349.5 },
+              { name: 'Pound', short: 'lb', factor: 453592 },
+              { name: 'Ton', short: 't', factor: 1000000000 }
+            ]
+          },
+          temperature: {
+            name: 'Temperature',
+            icon: '🌡️',
+            color: '#F59E0B',
+            units: [
+              { name: 'Celsius', short: '°C' },
+              { name: 'Fahrenheit', short: '°F' },
+              { name: 'Kelvin', short: 'K' }
+            ],
+            special: 'temperature'
+          },
+          speed: {
+            name: 'Speed',
+            icon: '🚀',
+            color: '#EF4444',
+            units: [
+              { name: 'Meter/Second', short: 'm/s', factor: 1 },
+              { name: 'Kilometer/Hour', short: 'km/h', factor: 3.6 },
+              { name: 'Mile/Hour', short: 'mph', factor: 2.237 },
+              { name: 'Knots', short: 'knots', factor: 1.944 },
+              { name: 'Mach (speed of sound)', short: 'Mach', factor: 340.29 }
+            ]
+          },
+          area: {
+            name: 'Area',
+            icon: '📐',
+            color: '#8B5CF6',
+            units: [
+              { name: 'Square Meter', short: 'm²', factor: 1 },
+              { name: 'Square Kilometer', short: 'km²', factor: 1000000 },
+              { name: 'Square Inch', short: 'in²', factor: 0.00064516 },
+              { name: 'Square Foot', short: 'ft²', factor: 0.092903 }
+            ]
+          },
+          volume: {
+            name: 'Volume',
+            icon: '🧃',
+            color: '#EC4899',
+            units: [
+              { name: 'Milliliter', short: 'ml', factor: 1 },
+              { name: 'Liter', short: 'l', factor: 1000 },
+              { name: 'Cubic Meter', short: 'm³', factor: 1000000 },
+              { name: 'Gallon', short: 'gal', factor: 3785.41 }
+            ]
+          },
+          time: {
+            name: 'Time',
+            icon: '⏱️',
+            color: '#06B6D4',
+            units: [
+              { name: 'Second', short: 's', factor: 1 },
+              { name: 'Minute', short: 'min', factor: 60 },
+              { name: 'Hour', short: 'h', factor: 3600 },
+              { name: 'Day', short: 'day', factor: 86400 },
+              { name: 'Year', short: 'year', factor: 31536000 }
+            ]
+          },
+          data: {
+            name: 'Data Storage',
+            icon: '💾',
+            color: '#14B8A6',
+            units: [
+              { name: 'Bit', short: 'bit', factor: 1 },
+              { name: 'Byte', short: 'B', factor: 8 },
+              { name: 'Kilobyte', short: 'KB', factor: 8000 },
+              { name: 'Megabyte', short: 'MB', factor: 8000000 },
+              { name: 'Gigabyte', short: 'GB', factor: 8000000000 },
+              { name: 'Terabyte', short: 'TB', factor: 8000000000000 }
+            ]
+          },
+          bmi: {
+            name: 'BMI Calculator',
+            icon: '💪',
+            color: '#06B6D4',
+            special: 'bmi'
+          },
+          age: {
+            name: 'Age Calculator',
+            icon: '🎂',
+            color: '#EC4899',
+            special: 'age'
+          },
+          date: {
+            name: 'Date Difference',
+            icon: '📅',
+            color: '#8B5CF6',
+            special: 'date'
+          },
+          discount: {
+            name: 'Discount Calculator',
+            icon: '🏷️',
+            color: '#F97316',
+            special: 'discount'
+          },
+          numeral: {
+            name: 'Numeral System',
+            icon: '🔢',
+            color: '#10B981',
+            special: 'numeral'
+          },
+          gst: {
+            name: 'GST Calculator',
+            icon: '💰',
+            color: '#F59E0B',
+            special: 'gst'
+          },
+          currency: {
+            name: 'Currency',
+            icon: '💵',
+            color: '#10B981',
+            units: [
+              { name: 'Indian Rupee', short: '₹ INR', rate: 1 },
+              { name: 'US Dollar', short: '$ USD', rate: 0.012 },
+              { name: 'Euro', short: '€ EUR', rate: 0.011 },
+              { name: 'British Pound', short: '£ GBP', rate: 0.0095 },
+              { name: 'Japanese Yen', short: '¥ JPY', rate: 1.79 },
+              { name: 'Australian Dollar', short: 'A$ AUD', rate: 0.018 },
+              { name: 'Canadian Dollar', short: 'C$ CAD', rate: 0.016 }
+            ]
+          },
+          investment: {
+            name: 'Investment Calculator',
+            icon: '📈',
+            color: '#10B981',
+            special: 'investment'
+          },
+          loan: {
+            name: 'Loan Calculator',
+            icon: '🏦',
+            color: '#3B82F6',
+            special: 'loan'
+          }
+,
+
+        custom: {
+          name: 'Custom Converter',
+          icon: '🧩',
+          units: {},
+          unit_names: {}
+        }        };
+
+        // ============================================
+        // INITIALIZATION
+        // ============================================
+
+        document.addEventListener('DOMContentLoaded', initializeApp);
+
+        function initializeApp() {
+          console.log('Initializing app...');
+          applyTheme(appState.theme);
+          setupEventListeners();
+          renderConverterList();
+          loadNotes();
+          console.log('App initialized successfully!');
+        }
+
+        // ============================================
+        // THEME MANAGEMENT
+        // ============================================
+
+        function applyTheme(theme) {
+          console.log('Applying theme:', theme);
+          appState.theme = theme;
+          document.body.setAttribute('data-theme', theme);
+          document.documentElement.setAttribute('data-theme', theme);
+          localStorage.setItem('theme', theme);
+          updateThemeIcon();
+        }
+
+        function toggleTheme() {
+          console.log('Toggle clicked, current theme:', appState.theme);
+          const newTheme = appState.theme === 'light' ? 'dark' : 'light';
+          applyTheme(newTheme);
+        }
+
+        function updateThemeIcon() {
+          const icon = document.querySelector('.theme-icon');
+          if (icon) {
+            icon.textContent = appState.theme === 'light' ? '🌙' : '☀️';
+            console.log('Icon updated to:', icon.textContent);
+          }
+        }
+
+        // ============================================
+        // SIDEBAR MANAGEMENT
+        // ============================================
+
+        function openSidebar(tab = 'history') {
+          const sidebar = document.getElementById('sidebar-right');
+          const overlay = document.getElementById('overlay');
+          
+          sidebar.classList.remove('hidden');
+          sidebar.classList.add('active');
+          overlay.classList.add('active');
+          appState.sidebarOpen = true;
+          
+          switchTab(tab);
+        }
+
+        function closeSidebar() {
+          const sidebar = document.getElementById('sidebar-right');
+          const overlay = document.getElementById('overlay');
+          
+          sidebar.classList.remove('active');
+          sidebar.classList.add('hidden');
+          overlay.classList.remove('active');
+          appState.sidebarOpen = false;
+        }
+
+        // ============================================
+        // EVENT LISTENERS
+        // ============================================
+
+        function setupEventListeners() {
+          const themeToggle = document.getElementById('themeToggle');
+          if (themeToggle) {
+            themeToggle.addEventListener('click', toggleTheme);
+          }
+
+          document.getElementById('historyBtn').addEventListener('click', () => openSidebar('history'));
+          document.getElementById('notesBtn').addEventListener('click', () => openSidebar('notes'));
+          document.getElementById('overlay').addEventListener('click', closeSidebar);
+          document.getElementById('clearHistoryBtn').addEventListener('click', clearHistory);
+          document.getElementById('notesArea').addEventListener('input', saveNotes);
+
+          document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+              document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+              document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+              e.target.classList.add('active');
+              document.getElementById(e.target.dataset.tab + 'Tab').classList.add('active');
+            });
+          });
+        }
+
+        function setupConverterListeners() {
+          const fromValue = document.getElementById('fromValue');
+          const toValue = document.getElementById('toValue');
+          const fromUnit = document.getElementById('fromUnit');
+          const toUnit = document.getElementById('toUnit');
+          const swapBtn = document.getElementById('swapBtn');
+          const clearBtn = document.getElementById('clearBtn');
+          const copyBtn = document.getElementById('copyBtn');
+
+          if (fromValue) fromValue.addEventListener('input', performConversion);
+          if (fromUnit) fromUnit.addEventListener('change', performConversion);
+          if (toUnit) toUnit.addEventListener('change', performConversion);
+          if (swapBtn) swapBtn.addEventListener('click', swapUnits);
+          if (clearBtn) clearBtn.addEventListener('click', clearConverterValues);
+          if (copyBtn) copyBtn.addEventListener('click', copyResults);
+
+          const originalPrice = document.getElementById('originalPrice');
+          const discountPercent = document.getElementById('discountPercent');
+          const height = document.getElementById('height');
+          const weight = document.getElementById('weight');
+          const birthdate = document.getElementById('birthdate');
+          const startDate = document.getElementById('startDate');
+          const endDate = document.getElementById('endDate');
+          const baseAmount = document.getElementById('baseAmount');
+          const gstRate = document.getElementById('gstRate');
+          const principal = document.getElementById('principal');
+          const rate = document.getElementById('rate');
+          const years = document.getElementById('years');
+          const loanAmount = document.getElementById('loanAmount');
+          const loanRate = document.getElementById('loanRate');
+          const loanTerm = document.getElementById('loanTerm');
+          const decimalInput = document.getElementById('decimalInput');
+
+          if (originalPrice) originalPrice.addEventListener('input', handleDiscountCalculation);
+          if (discountPercent) discountPercent.addEventListener('input', handleDiscountCalculation);
+          if (height) height.addEventListener('input', handleBMICalculation);
+          if (weight) weight.addEventListener('input', handleBMICalculation);
+          if (birthdate) birthdate.addEventListener('input', handleAgeCalculation);
+          if (startDate) startDate.addEventListener('input', handleDateCalculation);
+          if (endDate) endDate.addEventListener('input', handleDateCalculation);
+          if (baseAmount) baseAmount.addEventListener('input', handleGSTCalculation);
+          if (gstRate) gstRate.addEventListener('input', handleGSTCalculation);
+          if (principal) principal.addEventListener('input', handleInvestmentCalculation);
+          if (rate) rate.addEventListener('input', handleInvestmentCalculation);
+          if (years) years.addEventListener('input', handleInvestmentCalculation);
+          if (loanAmount) loanAmount.addEventListener('input', handleLoanCalculation);
+          if (loanRate) loanRate.addEventListener('input', handleLoanCalculation);
+          if (loanTerm) loanTerm.addEventListener('input', handleLoanCalculation);
+          if (decimalInput) decimalInput.addEventListener('input', handleNumeralSystemConversion);
+        }
+
+        // ============================================
+        // CONVERTER LIST
+        // ============================================
+
+        function renderConverterList() {
+          const list = document.getElementById('converterList');
+          list.innerHTML = '';
+
+          Object.keys(converterData).forEach(key => {
+            const converter = converterData[key];
+            const item = document.createElement('div');
+            item.className = 'converter-item';
+
+            // Special handling for custom converter
+            if (key === 'custom') {
+              const hasCustom = converter.units && converter.units.length > 0;
+              if (hasCustom) {
+                item.innerHTML = `
+                  <span class="converter-icon">${converter.icon}</span>
+                  <span class="converter-name" style="flex:1;">${converter.name}</span>
+                  <span style="cursor:pointer; font-size:16px; padding:0 4px;" onclick="deleteCustomConverterFromMenu(event); return false;">🗑️</span>
+                `;
+                item.addEventListener('click', (e) => {
+                  if (e.target.textContent !== '🗑️') {
+                    selectConverter(key, converter);
+                  }
+                });
+              } else {
+                item.innerHTML = `
+                  <span class="converter-icon">${converter.icon}</span>
+                  <span class="converter-name">${converter.name}</span>
+                `;
+                item.addEventListener('click', () => selectConverter(key, converter));
+              }
+            } else {
+              item.innerHTML = `
+                <span class="converter-icon">${converter.icon}</span>
+                <span class="converter-name">${converter.name}</span>
+              `;
+              item.addEventListener('click', () => selectConverter(key, converter));
+            }
+
+            list.appendChild(item);
+          });
+        }
+
+
+        function selectConverter(key, converter) {
+          appState.currentConverter = key;
+          document.querySelectorAll('.converter-item').forEach(item => item.classList.remove('active'));
+          event.currentTarget.classList.add('active');
+          closeSidebar();
+          renderConverterContent(key, converter);
+        }
+
+        // ============================================
+        // CONVERTER CONTENT
+        // ============================================
+
+        function renderConverterContent(key, converter) {
+          const content = document.getElementById('converterContent');
+
+          if (key === 'custom') {
+            content.innerHTML = renderCustomConverter();
+          } else if (converter.special === 'temperature') {
+            content.innerHTML = renderTemperatureConverter();
+          } else if (converter.special === 'discount') {
+            content.innerHTML = renderDiscountCalculator();
+          } else if (converter.special === 'bmi') {
+            content.innerHTML = renderBMICalculator();
+          } else if (converter.special === 'age') {
+            content.innerHTML = renderAgeCalculator();
+          } else if (converter.special === 'date') {
+            content.innerHTML = renderDateCalculator();
+          } else if (converter.special === 'gst') {
+            content.innerHTML = renderGSTCalculator();
+          } else if (converter.special === 'numeral') {
+            content.innerHTML = renderNumeralSystemConverter();
+          } else if (converter.special === 'investment') {
+            content.innerHTML = renderInvestmentCalculator();
+          } else if (converter.special === 'loan') {
+            content.innerHTML = renderLoanCalculator();
+          } else {
+            content.innerHTML = renderStandardConverter(key, converter);
+          }
+
+          setupConverterListeners();
+        }
+
+        function renderStandardConverter(key, converter) {
+          const units = converter.units || [];
+          const unitsHTML = units.map(u => `<option value="${u.short}">${u.name} (${u.short})</option>`).join('');
+
+          return `
+            <div class="converter-interface">
+              <div class="converter-title">${converter.icon} ${converter.name}</div>
+              <div class="converter-grid">
+                <div class="form-group">
+                  <label class="form-label">From Value</label>
+                  <input type="number" id="fromValue" class="form-input" placeholder="Enter value">
+                </div>
+                <div class="form-group">
+                  <label class="form-label">From Unit</label>
+                  <select id="fromUnit" class="form-select">${unitsHTML}</select>
+                </div>
+              </div>
+              <div class="swap-button">
+                <button class="btn btn-icon" id="swapBtn">⇄</button>
+              </div>
+              <div class="converter-grid">
+                <div class="form-group">
+                  <label class="form-label">To Value</label>
+                  <input type="number" id="toValue" class="form-input" placeholder="Result" readonly>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">To Unit</label>
+                  <select id="toUnit" class="form-select">${unitsHTML}</select>
+                </div>
+              </div>
+              <div class="action-buttons">
+                <button class="btn btn-secondary" id="clearBtn">Clear</button>
+                <button class="btn btn-primary" id="copyBtn">Copy Result</button>
+              </div>
+            </div>
+          `;
+        }
+
+        function renderTemperatureConverter() {
+          return `
+            <div class="converter-interface">
+              <div class="converter-title">🌡️ Temperature</div>
+              <div class="converter-grid">
+                <div class="form-group">
+                  <label class="form-label">From Value</label>
+                  <input type="number" id="fromValue" class="form-input" placeholder="Enter value">
+                </div>
+                <div class="form-group">
+                  <label class="form-label">From Unit</label>
+                  <select id="fromUnit" class="form-select">
+                    <option value="°C">Celsius (°C)</option>
+                    <option value="°F">Fahrenheit (°F)</option>
+                    <option value="K">Kelvin (K)</option>
+                  </select>
+                </div>
+              </div>
+              <div class="swap-button">
+                <button class="btn btn-icon" id="swapBtn">⇄</button>
+              </div>
+              <div class="converter-grid">
+                <div class="form-group">
+                  <label class="form-label">To Value</label>
+                  <input type="number" id="toValue" class="form-input" placeholder="Result" readonly>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">To Unit</label>
+                  <select id="toUnit" class="form-select">
+                    <option value="°C">Celsius (°C)</option>
+                    <option value="°F">Fahrenheit (°F)</option>
+                    <option value="K">Kelvin (K)</option>
+                  </select>
+                </div>
+              </div>
+              <div class="action-buttons">
+                <button class="btn btn-secondary" id="clearBtn">Clear</button>
+                <button class="btn btn-primary" id="copyBtn">Copy Result</button>
+              </div>
+            </div>
+          `;
+        }
+
+        function renderDiscountCalculator() {
+          return `
+            <div class="converter-interface">
+              <div class="converter-title">🏷️ Discount Calculator</div>
+              <div class="form-group">
+                <label class="form-label">Original Price (₹)</label>
+                <input type="number" id="originalPrice" class="form-input" placeholder="Enter original price">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Discount Percentage (%)</label>
+                <input type="number" id="discountPercent" class="form-input" placeholder="Enter discount %">
+              </div>
+              <div class="result-grid">
+                <div class="result-label">Discount Amount</div>
+                <div class="result-value" id="discountAmount">₹0.00</div>
+              </div>
+              <div class="result-grid" style="margin-top: 12px;">
+                <div class="result-label">Final Price</div>
+                <div class="result-value" id="finalPrice">₹0.00</div>
+              </div>
+              <div class="action-buttons" style="margin-top: 16px;">
+                <button class="btn btn-secondary" id="clearBtn">Clear</button>
+                <button class="btn btn-primary" id="copyBtn">Copy Results</button>
+              </div>
+            </div>
+          `;
+        }
+
+        function renderBMICalculator() {
+          return `
+            <div class="converter-interface">
+              <div class="converter-title">💪 BMI Calculator</div>
+              <div class="form-group">
+              <div class="converter-grid">
+                <div class="form-group">
+                  <label class="form-label">Age (years)</label>
+                  <input type="number" id="bmiAge" class="form-input" min="5" max="120" placeholder="Enter age" value="25">
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Sex</label>
+                  <select id="bmiSex" class="form-select">
+                    <option value="male">Male</option>
+                    <option value="female">Female</option>
+                  </select>
+                </div>
+              </div>
+
+                <label class="form-label">Height (cm)</label>
+                <input type="number" id="height" class="form-input" placeholder="Enter height in cm">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Weight (kg)</label>
+                <input type="number" id="weight" class="form-input" placeholder="Enter weight in kg">
+              </div>
+              <div class="result-grid">
+                <div class="result-label">BMI Value</div>
+                <div class="result-value" id="bmiValue">0</div>
+              </div>
+              <div class="result-grid" style="margin-top: 12px;">
+                <div class="result-label">Category</div>
+                <div class="result-value" id="bmiCategory" style="font-size: 18px;">-</div>
+              </div>
+              <div class="action-buttons" style="margin-top: 16px;">
+                <button class="btn btn-secondary" id="clearBtn">Clear</button>
+              </div>
+            </div>
+          `;
+        }
+
+        function renderAgeCalculator() {
+          return `
+            <div class="converter-interface">
+              <div class="converter-title">🎂 Age Calculator</div>
+              <div class="form-group">
+                <label class="form-label">Birthdate</label>
+                <input type="date" id="birthdate" class="form-input">
+              </div>
+              <div class="result-grid">
+                <div class="result-label">Years</div>
+                <div class="result-value" id="years">0</div>
+              </div>
+              <div class="result-grid" style="margin-top: 12px;">
+                <div class="result-label">Months & Days</div>
+                <div class="result-value" id="monthsDays" style="font-size: 16px;">0M 0D</div>
+              </div>
+              <div class="action-buttons" style="margin-top: 16px;">
+                <button class="btn btn-secondary" id="clearBtn">Clear</button>
+              </div>
+            </div>
+          `;
+        }
+
+        function renderDateCalculator() {
+          return `
+            <div class="converter-interface">
+              <div class="converter-title">📅 Date Difference</div>
+              <div class="form-group">
+                <label class="form-label">Start Date</label>
+                <input type="date" id="startDate" class="form-input">
+              </div>
+              <div class="form-group">
+                <label class="form-label">End Date</label>
+                <input type="date" id="endDate" class="form-input">
+              </div>
+              <div class="result-grid">
+                <div class="result-label">Days Difference</div>
+                <div class="result-value" id="daysDiff">0</div>
+              </div>
+              <div class="result-grid" style="margin-top: 12px;">
+                <div class="result-label">Years & Months</div>
+                <div class="result-value" id="yearMonthDiff" style="font-size: 16px;">0Y 0M</div>
+              </div>
+              <div class="action-buttons" style="margin-top: 16px;">
+                <button class="btn btn-secondary" id="clearBtn">Clear</button>
+              </div>
+            </div>
+          `;
+        }
+
+        function renderGSTCalculator() {
+          return `
+            <div class="converter-interface">
+              <div class="converter-title">💰 GST Calculator</div>
+              <div class="form-group">
+                <label class="form-label">Base Amount (₹)</label>
+                <input type="number" id="baseAmount" class="form-input" placeholder="Enter base amount">
+              </div>
+              <div class="form-group">
+                <label class="form-label">GST Rate (%)</label>
+                <input type="number" id="gstRate" class="form-input" placeholder="Enter GST rate" value="18">
+              </div>
+              <div class="result-grid">
+                <div class="result-label">GST Amount</div>
+                <div class="result-value" id="gstAmount">₹0.00</div>
+              </div>
+              <div class="result-grid" style="margin-top: 12px;">
+                <div class="result-label">Total Amount</div>
+                <div class="result-value" id="totalAmount">₹0.00</div>
+              </div>
+              <div class="action-buttons" style="margin-top: 16px;">
+                <button class="btn btn-secondary" id="clearBtn">Clear</button>
+                <button class="btn btn-primary" id="copyBtn">Copy Results</button>
+              </div>
+            </div>
+          `;
+        }
+
+        function renderNumeralSystemConverter() {
+          return `
+            <div class="converter-interface">
+              <div class="converter-title">🔢 Numeral System</div>
+              <div class="form-group">
+                <label class="form-label">Decimal Number</label>
+                <input type="number" id="decimalInput" class="form-input" placeholder="Enter decimal number" min="0">
+              </div>
+              <div class="result-grid">
+                <div class="result-label">Binary</div>
+                <div class="result-value" id="binaryResult" style="font-size: 16px; word-break: break-all;">0</div>
+              </div>
+              <div class="result-grid" style="margin-top: 12px;">
+                <div class="result-label">Hexadecimal</div>
+                <div class="result-value" id="hexResult" style="font-size: 16px;">0</div>
+              </div>
+              <div class="result-grid" style="margin-top: 12px;">
+                <div class="result-label">Octal</div>
+                <div class="result-value" id="octalResult" style="font-size: 16px;">0</div>
+              </div>
+              <div class="action-buttons" style="margin-top: 16px;">
+                <button class="btn btn-secondary" id="clearBtn">Clear</button>
+              </div>
+            </div>
+          `;
+        }
+
+        function renderInvestmentCalculator() {
+          return `
+            <div class="converter-interface">
+              <div class="converter-title">📈 Investment Calculator</div>
+              <div class="form-group">
+                <label class="form-label">Principal Amount (₹)</label>
+                <input type="number" id="principal" class="form-input" placeholder="Initial investment">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Annual Rate (%)</label>
+                <input type="number" id="rate" class="form-input" placeholder="Interest rate per year" step="0.01">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Years</label>
+                <input type="number" id="years" class="form-input" placeholder="Time period">
+              </div>
+              <div class="result-grid">
+                <div class="result-label">Final Amount</div>
+                <div class="result-value" id="finalAmount">₹0.00</div>
+              </div>
+              <div class="result-grid" style="margin-top: 12px;">
+                <div class="result-label">Interest Earned</div>
+                <div class="result-value" id="interestEarned">₹0.00</div>
+              </div>
+              <div class="action-buttons" style="margin-top: 16px;">
+                <button class="btn btn-secondary" id="clearBtn">Clear</button>
+              </div>
+            </div>
+          `;
+        }
+
+        function renderLoanCalculator() {
+          return `
+            <div class="converter-interface">
+              <div class="converter-title">🏦 Loan Calculator</div>
+              <div class="form-group">
+                <label class="form-label">Loan Amount (₹)</label>
+                <input type="number" id="loanAmount" class="form-input" placeholder="Total loan amount">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Annual Rate (%)</label>
+                <input type="number" id="loanRate" class="form-input" placeholder="Interest rate per year" step="0.01">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Loan Term (Years)</label>
+                <input type="number" id="loanTerm" class="form-input" placeholder="Loan period in years">
+              </div>
+              <div class="result-grid">
+                <div class="result-label">Monthly Payment</div>
+                <div class="result-value" id="monthlyPayment">₹0.00</div>
+              </div>
+              <div class="result-grid" style="margin-top: 12px;">
+                <div class="result-label">Total Interest</div>
+                <div class="result-value" id="totalInterest">₹0.00</div>
+              </div>
+              <div class="action-buttons" style="margin-top: 16px;">
+                <button class="btn btn-secondary" id="clearBtn">Clear</button>
+              </div>
+            </div>
+          `;
+        }
+
+        // ============================================
+        // CONVERSION LOGIC
+        // ============================================
+
+        
+        function renderCustomConverter() {
+          const hasUnits = converterData.custom && converterData.custom.units && converterData.custom.units.length > 0;
+
+          if (!hasUnits) {
+            // Setup mode - create new converter
+            return `
+              <div class="converter-interface">
+                <div class="converter-title">🧩 Custom Converter</div>
+                <div style="background: var(--color-input-bg); padding: 16px; border-radius: 8px; margin-bottom: 20px; border-left: 4px solid var(--color-primary);">
+                  <p style="color: var(--color-primary); font-weight: bold; margin: 0 0 12px 0;">📝 Create Your Converter</p>
+                  <p style="color: var(--color-text-secondary); margin: 8px 0; font-size: 14px;">
+                    <strong>1️⃣ Name:</strong> e.g., "My Currency", "Speed"
+                  </p>
+                  <p style="color: var(--color-text-secondary); margin: 8px 0; font-size: 14px;">
+                    <strong>2️⃣ Base Unit:</strong> e.g., "USD", "km/h"
+                  </p>
+                  <p style="color: var(--color-text-secondary); margin: 8px 0; font-size: 14px;">
+                    <strong>3️⃣ Add Units:</strong> Name + Factor
+                  </p>
+                </div>
+
+                <div class="converter-grid">
+                  <div class="form-group">
+                    <label class="form-label">1️⃣ Converter Name</label>
+                    <input type="text" id="customName" class="form-input" placeholder="e.g., My Currency">
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">2️⃣ Base Unit</label>
+                    <input type="text" id="customBaseUnit" class="form-input" placeholder="e.g., USD">
+                  </div>
+                </div>
+
+                <hr style="margin: 16px 0; border-color: var(--color-border);">
+
+                <div class="converter-grid">
+                  <div class="form-group">
+                    <label class="form-label">3️⃣ First Unit</label>
+                    <input type="text" id="unit1Name" class="form-input" placeholder="e.g., Euro">
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">Factor</label>
+                    <input type="number" step="any" id="unit1Factor" class="form-input" placeholder="e.g., 1.12">
+                  </div>
+                </div>
+
+                <div class="converter-grid">
+                  <div class="form-group">
+                    <label class="form-label">4️⃣ Second Unit</label>
+                    <input type="text" id="unit2Name" class="form-input" placeholder="e.g., Pound">
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">Factor</label>
+                    <input type="number" step="any" id="unit2Factor" class="form-input" placeholder="e.g., 0.89">
+                  </div>
+                </div>
+
+                <div class="action-buttons">
+                  <button class="btn btn-primary" onclick="saveCustomConverter()">✅ Create Converter</button>
+                </div>
+              </div>
+            `;
+          } else {
+            // Usage mode - convert with custom converter
+            const units = converterData.custom.units;
+            const unitsHTML = units.map(u => `<option value="${u.short}">${u.name}</option>`).join('');
+
+            return `
+              <div class="converter-interface">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                  <div class="converter-title">🧩 ${converterData.custom.name}</div>
+                  <button class="btn btn-secondary" onclick="deleteCustomConverter()" style="padding: 6px 12px; font-size: 12px;">🗑️ Delete</button>
+                </div>
+
+                <div class="converter-grid">
+                  <div class="form-group">
+                    <label class="form-label">From Value</label>
+                    <input type="number" id="fromValue" class="form-input" placeholder="Enter value" onchange="performConversion()" oninput="performConversion()">
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">From Unit</label>
+                    <select id="fromUnit" class="form-select" onchange="performConversion()">${unitsHTML}</select>
+                  </div>
+                </div>
+                <div class="swap-button">
+                  <button class="btn btn-icon" onclick="swapUnits()">⇄</button>
+                </div>
+                <div class="converter-grid">
+                  <div class="form-group">
+                    <label class="form-label">To Value</label>
+                    <input type="number" id="toValue" class="form-input" placeholder="Result" readonly>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">To Unit</label>
+                    <select id="toUnit" class="form-select" onchange="performConversion()">${unitsHTML}</select>
+                  </div>
+                </div>
+                <div class="action-buttons">
+                  <button class="btn btn-secondary" onclick="clearConverterValues()">Clear</button>
+                  <button class="btn btn-primary" onclick="copyResults()">Copy Result</button>
+                </div>
+              </div>
+            `;
+          }
+        }
+
+        function performConversion() {
+          const converterKey = appState.currentConverter;
+          if (!converterKey) return;
+
+          const converter = converterData[converterKey];
+          const fromValueInput = document.getElementById('fromValue');
+          const toValueInput = document.getElementById('toValue');
+          const fromUnitSelect = document.getElementById('fromUnit');
+          const toUnitSelect = document.getElementById('toUnit');
+
+          if (!fromValueInput || !toValueInput || !fromUnitSelect || !toUnitSelect) return;
+
+          const fromValue = parseFloat(fromValueInput.value);
+          const fromUnit = fromUnitSelect.value;
+          const toUnit = toUnitSelect.value;
+
+          if (isNaN(fromValue) || fromValue === '') {
+            toValueInput.value = '';
+            return;
+          }
+
+          let result = 0;
+
+          if (converter.special === 'temperature') {
+            result = convertTemperature(fromValue, fromUnit, toUnit);
+          } else {
+            const fromUnitData = converter.units.find(u => u.short === fromUnit);
+            const toUnitData = converter.units.find(u => u.short === toUnit);
+            
+            if (fromUnitData && toUnitData) {
+              const valueInBase = fromValue * fromUnitData.factor;
+              result = valueInBase / toUnitData.factor;
+            }
+          }
+
+          toValueInput.value = isNaN(result) ? '' : parseFloat(result.toFixed(8));
+          
+          if (fromValue > 0) {
+            addToHistory(fromValue, fromUnit, result, toUnit, converterKey);
+          }
+        }
+
+        function convertTemperature(value, fromUnit, toUnit) {
+          let celsius = 0;
+          if (fromUnit === '°C') celsius = value;
+          else if (fromUnit === '°F') celsius = (value - 32) * 5/9;
+          else if (fromUnit === 'K') celsius = value - 273.15;
+
+          if (toUnit === '°C') return celsius;
+          else if (toUnit === '°F') return (celsius * 9/5) + 32;
+          else if (toUnit === 'K') return celsius + 273.15;
+        }
+
+        function saveCustomConverter() {
+          const name = document.getElementById('customName')?.value?.trim();
+          const baseUnit = document.getElementById('customBaseUnit')?.value?.trim();
+          const u1Name = document.getElementById('unit1Name')?.value?.trim();
+          const u1Factor = parseFloat(document.getElementById('unit1Factor')?.value);
+          const u2Name = document.getElementById('unit2Name')?.value?.trim();
+          const u2Factor = parseFloat(document.getElementById('unit2Factor')?.value);
+
+          // Validation
+          if (!name) {
+            alert('❌ Please enter converter name!');
+            return;
+          }
+          if (!baseUnit) {
+            alert('❌ Please enter base unit!');
+            return;
+          }
+          if (!u1Name || !u2Name) {
+            alert('❌ Please enter both unit names!');
+            return;
+          }
+          if (isNaN(u1Factor) || isNaN(u2Factor) || u1Factor <= 0 || u2Factor <= 0) {
+            alert('❌ Factors must be positive numbers! Example: 1.12');
+            return;
+          }
+
+          // Create converter with ARRAY format (important!)
+          converterData.custom = {
+            name: name,
+            icon: '🧩',
+            units: [
+              { name: baseUnit, short: baseUnit, factor: 1 },
+              { name: u1Name, short: u1Name, factor: u1Factor },
+              { name: u2Name, short: u2Name, factor: u2Factor }
+            ],
+            unit_names: {}
+          };
+
+          // Update UI
+          appState.currentConverter = 'custom';
+          renderConverterList();
+          renderConverterContent('custom', converterData.custom);
+          setupConverterListeners();
+
+          alert('✅ Converter created!\nConvert between: ' + baseUnit + ', ' + u1Name + ', ' + u2Name);
+        }
+
+
+
+        function deleteCustomConverter() {
+          if (confirm('🗑️ Delete this converter?')) {
+            converterData.custom = {
+              name: 'Custom Converter',
+              icon: '🧩',
+              units: [],
+              unit_names: {}
+            };
+            appState.currentConverter = 'custom';
+            renderConverterList();
+            renderConverterContent('custom', converterData.custom);
+            alert('✅ Converter deleted!');
+          }
+        }
+
+
+        function deleteCustomConverterFromMenu(event) {
+          event.stopPropagation();
+          if (confirm('🗑️ Delete custom converter?')) {
+            converterData.custom = {
+              name: 'Custom Converter',
+              icon: '🧩',
+              units: [],
+              unit_names: {}
+            };
+            renderConverterList();
+            if (appState.currentConverter === 'custom') {
+              renderConverterContent('custom', converterData.custom);
+            }
+            alert('✅ Converter deleted!');
+          }
+        }
+
+        function updateCustomConverterUI() {
+          const hasUnits = Object.keys(converterData.custom.units).length > 0;
+          const displaySetup = hasUnits ? 'none' : 'block';
+          const displayConvert = hasUnits ? 'block' : 'none';
+
+          const setupUI = document.getElementById('customSetupUI');
+          const convertUI = document.getElementById('customConvertUI');
+
+          if (setupUI) setupUI.style.display = displaySetup;
+          if (convertUI) convertUI.style.display = displayConvert;
+        }
+
+
+        function swapUnits() {
+          const fromValue = document.getElementById('fromValue');
+          const toValue = document.getElementById('toValue');
+          const fromUnit = document.getElementById('fromUnit');
+          const toUnit = document.getElementById('toUnit');
+
+          if (fromValue && toValue && fromUnit && toUnit) {
+            [fromValue.value, toValue.value] = [toValue.value, fromValue.value];
+            [fromUnit.value, toUnit.value] = [toUnit.value, fromUnit.value];
+            performConversion();
+          }
+        }
+
+        // ============================================
+        // SPECIAL CALCULATORS
+        // ============================================
+
+        function handleDiscountCalculation() {
+          const original = parseFloat(document.getElementById('originalPrice')?.value || 0);
+          const discountPercent = parseFloat(document.getElementById('discountPercent')?.value || 0);
+
+          if (original > 0 && discountPercent >= 0) {
+            const discountAmount = (original * discountPercent) / 100;
+            const finalPrice = original - discountAmount;
+
+            document.getElementById('discountAmount').textContent = `₹${discountAmount.toFixed(2)}`;
+            document.getElementById('finalPrice').textContent = `₹${finalPrice.toFixed(2)}`;
+
+            addToHistory(original, 'INR', finalPrice, 'INR', 'discount');
+          }
+        }
+
+        function handleBMICalculation() {
+          const height = parseFloat(document.getElementById('height')?.value || 0) / 100;
+          const weight = parseFloat(document.getElementById('weight')?.value || 0);
+
+          if (height > 0 && weight > 0) {
+            const bmi = weight / (height * height);
+            let category = '';
+
+            if (bmi < 18.5) category = 'Underweight';
+            else if (bmi < 25) category = 'Normal';
+            else if (bmi < 30) category = 'Overweight';
+            else category = 'Obese';
+
+            document.getElementById('bmiValue').textContent = bmi.toFixed(1);
+            document.getElementById('bmiCategory').textContent = category;
+          }
+        }
+
+        function handleAgeCalculation() {
+          const birthdate = new Date(document.getElementById('birthdate')?.value);
+          if (!birthdate.getTime()) return;
+
+          const today = new Date();
+          let years = today.getFullYear() - birthdate.getFullYear();
+          let months = today.getMonth() - birthdate.getMonth();
+          let days = today.getDate() - birthdate.getDate();
+
+          if (days < 0) {
+            months--;
+            const lastMonth = new Date(today.getFullYear(), today.getMonth(), 0);
+            days += lastMonth.getDate();
+          }
+
+          if (months < 0) {
+            years--;
+            months += 12;
+          }
+
+          document.getElementById('years').textContent = years;
+          document.getElementById('monthsDays').textContent = `${months}M ${days}D`;
+        }
+
+        function handleDateCalculation() {
+          const startDate = new Date(document.getElementById('startDate')?.value);
+          const endDate = new Date(document.getElementById('endDate')?.value);
+
+          if (!startDate.getTime() || !endDate.getTime()) return;
+
+          const diffTime = Math.abs(endDate - startDate);
+          const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+
+          const years = Math.floor(diffDays / 365);
+          const months = Math.floor((diffDays % 365) / 30);
+
+          document.getElementById('daysDiff').textContent = diffDays;
+          document.getElementById('yearMonthDiff').textContent = `${years}Y ${months}M`;
+        }
+
+        function handleGSTCalculation() {
+          const baseAmount = parseFloat(document.getElementById('baseAmount')?.value || 0);
+          const gstRate = parseFloat(document.getElementById('gstRate')?.value || 0);
+
+          if (baseAmount > 0) {
+            const gstAmount = (baseAmount * gstRate) / 100;
+            const totalAmount = baseAmount + gstAmount;
+
+            document.getElementById('gstAmount').textContent = `₹${gstAmount.toFixed(2)}`;
+            document.getElementById('totalAmount').textContent = `₹${totalAmount.toFixed(2)}`;
+
+            addToHistory(baseAmount, 'INR', totalAmount, 'INR', 'gst');
+          }
+        }
+
+        function handleNumeralSystemConversion() {
+          const decimal = parseInt(document.getElementById('decimalInput')?.value || 0);
+          
+          if (isNaN(decimal) || decimal < 0) {
+            document.getElementById('binaryResult').textContent = '0';
+            document.getElementById('hexResult').textContent = '0';
+            document.getElementById('octalResult').textContent = '0';
+            return;
+          }
+
+          document.getElementById('binaryResult').textContent = decimal.toString(2);
+          document.getElementById('hexResult').textContent = decimal.toString(16).toUpperCase();
+          document.getElementById('octalResult').textContent = decimal.toString(8);
+        }
+
+        function handleInvestmentCalculation() {
+          const principal = parseFloat(document.getElementById('principal')?.value || 0);
+          const rate = parseFloat(document.getElementById('rate')?.value || 0);
+          const years = parseFloat(document.getElementById('years')?.value || 0);
+
+          if (principal > 0 && rate >= 0 && years > 0) {
+            const finalAmount = principal * Math.pow(1 + rate / 100, years);
+            const interestEarned = finalAmount - principal;
+
+            document.getElementById('finalAmount').textContent = `₹${finalAmount.toFixed(2)}`;
+            document.getElementById('interestEarned').textContent = `₹${interestEarned.toFixed(2)}`;
+          }
+        }
+
+        function handleLoanCalculation() {
+          const loanAmount = parseFloat(document.getElementById('loanAmount')?.value || 0);
+          const loanRate = parseFloat(document.getElementById('loanRate')?.value || 0);
+          const loanTerm = parseFloat(document.getElementById('loanTerm')?.value || 0);
+
+          if (loanAmount > 0 && loanRate >= 0 && loanTerm > 0) {
+            const monthlyRate = loanRate / 100 / 12;
+            const numberOfPayments = loanTerm * 12;
+            const monthlyPayment = (loanAmount * monthlyRate * Math.pow(1 + monthlyRate, numberOfPayments)) / (Math.pow(1 + monthlyRate, numberOfPayments) - 1);
+            const totalInterest = (monthlyPayment * numberOfPayments) - loanAmount;
+
+            document.getElementById('monthlyPayment').textContent = `₹${monthlyPayment.toFixed(2)}`;
+            document.getElementById('totalInterest').textContent = `₹${totalInterest.toFixed(2)}`;
+          }
+        }
+
+        // ============================================
+        // HISTORY & NOTES
+        // ============================================
+
+        function addToHistory(fromValue, fromUnit, toValue, toUnit, converter) {
+          const entry = {
+            id: Date.now(),
+            fromValue: fromValue.toFixed(4),
+            fromUnit: fromUnit,
+            toValue: toValue.toFixed(4),
+            toUnit: toUnit,
+            timestamp: new Date().toLocaleTimeString()
+          };
+          appState.history.unshift(entry);
+          if (appState.history.length > 50) appState.history.pop();
+          updateHistoryDisplay();
+        }
+
+        function updateHistoryDisplay() {
+          const list = document.getElementById('historyList');
+          if (appState.history.length === 0) {
+            list.innerHTML = '<p class="empty-message">No conversions yet</p>';
+            return;
+          }
+          list.innerHTML = appState.history.map(entry => `
+            <div class="history-item">
+              <div class="history-value">${entry.fromValue} ${entry.fromUnit} = ${entry.toValue} ${entry.toUnit}</div>
+              <div class="history-time">${entry.timestamp}</div>
+            </div>
+          `).join('');
+        }
+
+        function clearHistory() {
+          appState.history = [];
+          updateHistoryDisplay();
+        }
+
+        function saveNotes() {
+          const textarea = document.getElementById('notesArea');
+          if (textarea) {
+            appState.notes = textarea.value;
+            localStorage.setItem('notes', appState.notes);
+          }
+        }
+
+        function loadNotes() {
+          appState.notes = localStorage.getItem('notes') || appState.notes;
+          const textarea = document.getElementById('notesArea');
+          if (textarea) {
+            textarea.value = appState.notes;
+          }
+        }
+
+        // ============================================
+        // UI UTILITIES
+        // ============================================
+
+        function switchTab(tab) {
+          document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+          document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+          document.getElementById(tab + 'Tab').classList.add('active');
+          document.querySelector(`[data-tab="${tab}"]`).classList.add('active');
+        }
+
+        function clearConverterValues() {
+          document.querySelectorAll('.form-input').forEach(input => input.value = '');
+          document.querySelectorAll('.result-grid').forEach(grid => {
+            const value = grid.querySelector('.result-value');
+            if (value) value.textContent = value.textContent.includes('₹') ? '₹0.00' : '0';
+          });
+        }
+
+        function copyResults() {
+          const results = [];
+          document.querySelectorAll('.result-value').forEach(v => {
+            results.push(v.textContent);
+          });
+          if (results.length > 0) {
+            navigator.clipboard.writeText(results.join(', '));
+            alert('Results copied to clipboard!');
+          }
+        }
+
+        console.log('Unit Converter Pro loaded successfully!');
+    </script>
+</body>
+</html>
